@@ -13,8 +13,8 @@ server:
   service:
     type: NodePort
     nodePorts:
-      http: 30080    # host port esposto da klipper-lb, NPM forwarda qui
-      https: 30443   # richiesto dal Service (ArgoCD --insecure non lo usa davvero)
+      http: 30080 # NodePort gestito da kube-proxy (nessun svclb DaemonSet); NPM forwarda su 10.1.1.10:30080
+      https: 30443 # richiesto dal Service (ArgoCD --insecure non lo usa davvero)
   ingress:
     enabled: false
     enabledGrpc: false
