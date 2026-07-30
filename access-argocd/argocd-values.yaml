@@ -1,14 +1,22 @@
-# Dominio globale usato dal chart
+# Dominio globale usato dal chart per popolare automaticamente:
+#   - argocd-cm:           url: https://<domain>           (per callback OIDC, link UI assoluti)
+#   - argocd-notifications-cm: argocdUrl: https://<domain> (per link nelle email di notifica)
+#   - default hostname di Ingress/Route/Certificate (non usati, li creiamo manualmente)
+# Deve corrispondere al dominio reale esposto da Nginx Proxy Manager.
 global:
-  domain: argocd.lab.pf.box
+  domain: argocd.rogueninja.duckdns.org
 
-# ArgoCD server: ClusterIP (no LoadBalancer/svclb)
-# Disabilitiamo il classico Ingress: useremo un IngressRoute CRD manuale (più pulito per Traefik v3)
+# ArgoCD server: NodePort per Nginx Proxy Manager (NO LoadBalancer: klipper-lb
+# binda hostPort = servicePort, quindi LoadBalancer+80 colliderebbe con Traefik).
+# hostPort 30080 NON collide con Traefik (80/443) né con Headlamp (81).
 server:
   service:
-    type: ClusterIP
+    type: NodePort
+    nodePorts:
+      http: 30080    # host port esposto da klipper-lb, NPM forwarda qui
+      https: 30443   # richiesto dal Service (ArgoCD --insecure non lo usa davvero)
   ingress:
-    enabled: false   # niente Ingress classico (causa errore 500 su Traefik)
+    enabled: false
     enabledGrpc: false
 
 # Flag --insecure passato al container via env ARGOCD_SERVER_INSECURE
