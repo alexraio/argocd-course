@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: headlamp-view-token
+  namespace: k8s-dashboard
+  annotations:
+    kubernetes.io/service-account.name: headlamp-view
+type: kubernetes.io/service-account-token

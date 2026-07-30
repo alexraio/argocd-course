@@ -1,0 +1,21 @@
+# Dominio globale usato dal chart
+global:
+  domain: argocd.lab.pf.box
+
+# ArgoCD server: ClusterIP (no LoadBalancer/svclb)
+# Disabilitiamo il classico Ingress: useremo un IngressRoute CRD manuale (più pulito per Traefik v3)
+server:
+  service:
+    type: ClusterIP
+  ingress:
+    enabled: false   # niente Ingress classico (causa errore 500 su Traefik)
+    enabledGrpc: false
+
+# Flag --insecure passato al container via env ARGOCD_SERVER_INSECURE
+# (letto dal configmap argocd-cmd-params-cm, chiave "server.insecure")
+# Questo fa sì che ArgoCD serva HTTP puro senza redirigere a HTTPS → niente loop
+configs:
+  params:
+    server.insecure: "true"
+    # Forza anche il base href per la UI (utile se ArgoCD è sotto un path)
+    server.basehref: "/"
